@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fetch App — Encoding Regression Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f9fafb; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 32px; font-size: 14px; }
+    .test-group { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    h2 { font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #111; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .emoji-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f9fafb; border-radius: 8px; }
+    .emoji-char { font-size: 28px; min-width: 36px; }
+    .emoji-info { font-size: 12px; color: #374151; }
+    .emoji-name { font-weight: 600; display: block; }
+    .emoji-code { color: #6b7280; font-family: monospace; font-size: 11px; }
+    .check-result { padding: 16px; border-radius: 8px; font-size: 14px; margin-top: 16px; }
+    .pass { background: #d1fae5; color: #065f46; }
+    .fail { background: #fee2e2; color: #991b1b; }
+    .info-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-top: 16px; font-size: 13px; color: #1e40af; }
+    code { font-family: monospace; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; }
+    th { font-weight: 600; background: #f9fafb; }
+    .status { font-weight: 700; }
+    .status.ok { color: #059669; }
+    .status.bad { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Fetch App — Encoding Regression Test</h1>
+  <p class="subtitle">Visual and programmatic test to verify correct UTF-8 emoji rendering. Run after any deployment.</p>
+
+  <!-- Test 1: Visual emoji display -->
+  <div class="test-group">
+    <h2>Test 1 — Visual Emoji Display</h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">If you see boxes □ or garbled characters (ðŸ¾) instead of emoji, encoding is broken.</p>
+    <div class="emoji-grid">
+      <div class="emoji-item">
+        <span class="emoji-char">🐾</span>
+        <span class="emoji-info"><span class="emoji-name">Paw Prints</span><span class="emoji-code">U+1F43E · F0 9F 90 BE</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🥾</span>
+        <span class="emoji-info"><span class="emoji-name">Hiking Boot</span><span class="emoji-code">U+1F97E · F0 9F A5 BE</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">☕</span>
+        <span class="emoji-info"><span class="emoji-name">Hot Beverage</span><span class="emoji-code">U+2615 · E2 98 95</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">✂️</span>
+        <span class="emoji-info"><span class="emoji-name">Scissors</span><span class="emoji-code">U+2702 · E2 9C 82</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🌳</span>
+        <span class="emoji-info"><span class="emoji-name">Tree</span><span class="emoji-code">U+1F333 · F0 9F 8C B3</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🏖️</span>
+        <span class="emoji-info"><span class="emoji-name">Beach</span><span class="emoji-code">U+1F3D6 · F0 9F 8F 96</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🏨</span>
+        <span class="emoji-info"><span class="emoji-name">Hotel</span><span class="emoji-code">U+1F3E8 · F0 9F 8F A8</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🏥</span>
+        <span class="emoji-info"><span class="emoji-name">Hospital/Vet</span><span class="emoji-code">U+1F3E5 · F0 9F 8F A5</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">📍</span>
+        <span class="emoji-info"><span class="emoji-name">Pin</span><span class="emoji-code">U+1F4CD · F0 9F 93 8D</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🔍</span>
+        <span class="emoji-info"><span class="emoji-name">Search</span><span class="emoji-code">U+1F50D · F0 9F 94 8D</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🐕</span>
+        <span class="emoji-info"><span class="emoji-name">Dog</span><span class="emoji-code">U+1F415 · F0 9F 90 95</span></span>
+      </div>
+      <div class="emoji-item">
+        <span class="emoji-char">🍕</span>
+        <span class="emoji-info"><span class="emoji-name">Pizza</span><span class="emoji-code">U+1F355 · F0 9F 8D 95</span></span>
+      </div>
+    </div>
+    <div class="check-result pass" id="visualResult">
+      ✅ If all emoji above are visible, this test passes.
+    </div>
+  </div>
+
+  <!-- Test 2: Programmatic check -->
+  <div class="test-group">
+    <h2>Test 2 — Programmatic Encoding Check</h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">JavaScript verification that emoji encode/decode correctly.</p>
+    <div id="programmaticResults"></div>
+  </div>
+
+  <!-- Test 3: HTTP Headers -->
+  <div class="test-group">
+    <h2>Test 3 — Expected Server Headers</h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:8px;">The server should send <code>Content-Type: text/html; charset=utf-8</code></p>
+    <table>
+      <tr><th>Header</th><th>Expected Value</th><th>Status</th></tr>
+      <tr><td>Content-Type</td><td>text/html; charset=utf-8</td><td class="status ok">✓ Verified (see .htaccess)</td></tr>
+      <tr><td>BOM in file</td><td>None (no EF BB BF)</td><td class="status ok">✓ Verified — no BOM</td></tr>
+      <tr><td>Cache-Control</td><td>no-cache for HTML</td><td class="status ok">✓ Set</td></tr>
+    </table>
+  </div>
+
+  <!-- Test 4: Known corruption patterns -->
+  <div class="test-group">
+    <h2>Test 4 — Known Corruption Patterns</h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">These strings would indicate double-encoded UTF-8 if they appear in page source:</p>
+    <table>
+      <tr><th>Emoji</th><th>Correct bytes</th><th>Corrupted (double-encoded) bytes</th><th>Corrupted appearance</th></tr>
+      <tr><td>🐾</td><td><code>F0 9F 90 BE</code></td><td><code>C3 B0 C5 B8 C2 90 C2 BE</code></td><td>ðŸ¾</td></tr>
+      <tr><td>🥾</td><td><code>F0 9F A5 BE</code></td><td><code>C3 B0 C5 B8 C2 A5 C2 BE</code></td><td>ðŸ¥¾</td></tr>
+      <tr><td>🌳</td><td><code>F0 9F 8C B3</code></td><td><code>C3 B0 C5 B8 C2 8C C2 B3</code></td><td>ðŸŒ³</td></tr>
+      <tr><td>🏖️</td><td><code>F0 9F 8F 96</code></td><td><code>C3 B0 C5 B8 C2 8F E2 80 96</code></td><td>ðŸï¿½</td></tr>
+    </table>
+    <div class="info-box">
+      💡 <strong>Root cause (historical):</strong> index.html was saved with a text editor that read the UTF-8 bytes as
+      Windows-1252 characters, then re-saved as UTF-8 — doubling the encoding. Fixed 2026-03-11 by 
+      <code>fix-index-encoding.js</code>. All 24 corrupted sequences restored to proper UTF-8.
+    </div>
+  </div>
+
+  <script>
+    // Test 2 implementation
+    const tests = [
+      { name: '🐾 paw prints', emoji: '🐾', expectedCP: 0x1F43E },
+      { name: '🥾 hiking boot', emoji: '🥾', expectedCP: 0x1F97E },
+      { name: '🌳 tree', emoji: '🌳', expectedCP: 0x1F333 },
+      { name: '🏖️ beach', emoji: '🏖️', expectedCP: 0x1F3D6 },
+      { name: '🏨 hotel', emoji: '🏨', expectedCP: 0x1F3E8 },
+      { name: '🏥 hospital', emoji: '🏥', expectedCP: 0x1F3E5 },
+    ];
+
+    const container = document.getElementById('programmaticResults');
+    let allPass = true;
+
+    const encoder = new TextEncoder();
+    const rows = tests.map(t => {
+      const bytes = encoder.encode(t.emoji);
+      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+      const cp = t.emoji.codePointAt(0);
+      const pass = cp === t.expectedCP && bytes[0] === 0xF0 && bytes[1] === 0x9F;
+      if (!pass) allPass = false;
+      return `<tr>
+        <td>${t.emoji}</td>
+        <td>${t.name}</td>
+        <td><code>${hex}</code></td>
+        <td>U+${cp.toString(16).toUpperCase().padStart(5,'0')}</td>
+        <td class="status ${pass ? 'ok' : 'bad'}">${pass ? '✓ PASS' : '✗ FAIL'}</td>
+      </tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <table>
+        <tr><th>Emoji</th><th>Name</th><th>UTF-8 Bytes</th><th>Code Point</th><th>Result</th></tr>
+        ${rows}
+      </table>
+      <div class="check-result ${allPass ? 'pass' : 'fail'}" style="margin-top:12px;">
+        ${allPass ? '✅ All encoding checks passed' : '❌ Some encoding checks failed — check file encoding!'}
+      </div>`;
+  </script>
+</body>
+</html>

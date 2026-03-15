@@ -1,0 +1,3308 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch — Dog-Friendly Everywhere</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1C3A2B;
+    --green-mid: #2D5A3D;
+    --lime: #8BC34A;
+    --orange: #FF6B35;
+    --cream: #FBF7F0;
+    --text: #1A1A1A;
+    --muted: #6B7280;
+    --card-bg: #FFFFFF;
+    --border: #E8E3DC;
+    /* Touch targets */
+    --touch-min: 44px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* =====================
+     NAV — MOBILE FIRST
+  ===================== */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 60px;
+    background: var(--green);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--lime);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* Hamburger toggle — hidden checkbox */
+  #nav-toggle { display: none; }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span {
+    display: block;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Animate to X when open */
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile nav drawer */
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--green);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 0 16px;
+    z-index: 199;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+
+  .nav-drawer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-drawer ul li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 24px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-drawer ul li a:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  .nav-drawer .nav-cta-mobile {
+    margin: 12px 24px 0;
+    background: var(--lime);
+    color: var(--green) !important;
+    border-radius: 10px;
+    font-weight: 700 !important;
+    justify-content: center;
+  }
+
+  /* Desktop nav links — hidden on mobile */
+  .nav-links {
+    display: none;
+    gap: 28px;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    background: var(--lime);
+    color: var(--green) !important;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    min-height: var(--touch-min);
+    display: flex !important;
+    align-items: center;
+  }
+
+  /* =====================
+     HERO — MOBILE FIRST
+  ===================== */
+  .hero {
+    background: var(--green);
+    padding: 48px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    overflow: hidden;
+  }
+  .hero-left { padding-bottom: 0; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(139,195,74,0.15);
+    border: 1px solid rgba(139,195,74,0.3);
+    color: var(--lime);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--lime); }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:active,
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--lime);
+    color: var(--green);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+  }
+
+  /* Phone mockup */
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .phone-mockup {
+    width: 240px;
+    background: #fff;
+    border-radius: 30px 30px 0 0;
+    padding: 16px 14px 0;
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.3);
+  }
+  .phone-bar {
+    width: 60px;
+    height: 3px;
+    background: #E0E0E0;
+    border-radius: 100px;
+    margin: 0 auto 14px;
+  }
+  .phone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .phone-header h3 { font-size: 14px; font-weight: 700; }
+  .phone-location { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+  .phone-search {
+    background: #F5F5F5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phone-cats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .phone-cats::-webkit-scrollbar { display: none; }
+  .phone-cat {
+    background: var(--green);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .phone-cat.active { background: var(--lime); color: var(--green); }
+  .phone-card {
+    background: #F9F9F9;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .phone-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phone-card-info h4 { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .phone-card-info p { font-size: 9px; color: var(--muted); }
+  .phone-card-dist { font-size: 9px; font-weight: 600; color: var(--orange); margin-left: auto; flex-shrink: 0; }
+
+  /* =====================
+     STATS — MOBILE FIRST
+  ===================== */
+  .stats {
+    background: var(--orange);
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; margin-top: 4px; }
+
+  /* =====================
+     SECTIONS — MOBILE FIRST
+  ===================== */
+  .section { padding: 52px 20px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 100%;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    min-height: var(--touch-min);
+  }
+  .cat-card:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      border-color: var(--lime);
+    }
+  }
+  .cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .cat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cat-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cat-count {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--cream);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  /* FEATURED */
+  .featured { background: var(--green); padding: 52px 20px; }
+  .featured .section-title { color: #fff; }
+  .featured .section-sub { color: rgba(255,255,255,0.6); }
+  .featured .section-label { color: var(--lime); }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .featured-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-img {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+  }
+  .featured-body { padding: 16px; }
+  .featured-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--lime);
+    margin-bottom: 6px;
+  }
+  .featured-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .featured-body p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .featured-meta span { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .featured-meta .rating { color: var(--lime); font-weight: 700; font-size: 13px; }
+
+  /* CTA */
+  .cta-section {
+    padding: 52px 20px;
+    text-align: center;
+    background: var(--cream);
+  }
+  .cta-section .section-title { font-size: 30px; }
+  .cta-section .section-sub { margin: 0 auto 32px; }
+
+  .cta-apps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .app-btn {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--touch-min);
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .app-btn:active { transform: scale(0.97); }
+  .app-btn span { font-size: 20px; }
+
+  /* =====================
+     TABLET — 768px+
+  ===================== */
+  @media (min-width: 768px) {
+    /* Nav */
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; } /* always hidden on tablet+ */
+    .nav-links { display: flex; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 32px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      min-height: 480px;
+    }
+    .hero-left { padding-bottom: 64px; }
+    .hero h1 { font-size: 44px; letter-spacing: -1.2px; }
+    .hero p { font-size: 16px; max-width: 400px; }
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary { flex: 0 0 auto; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 260px; }
+
+    /* Stats */
+    .stats {
+      padding: 32px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-num { font-size: 30px; }
+
+    /* Sections */
+    .section { padding: 64px 32px; }
+    .section-title { font-size: 34px; letter-spacing: -0.8px; }
+    .section-sub { max-width: 480px; }
+
+    /* Categories — 4 cols on tablet */
+    .categories-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-card { padding: 24px 20px; }
+
+    /* Featured — 2 cols on tablet */
+    .featured { padding: 64px 32px; }
+    .featured-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    /* CTA */
+    .cta-section { padding: 64px 32px; }
+    .cta-section .section-title { font-size: 38px; }
+    .cta-apps {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  /* =====================
+     DESKTOP — 1024px+
+  ===================== */
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+
+    /* Hero */
+    .hero {
+      padding: 80px 48px 0;
+      gap: 48px;
+      min-height: 560px;
+    }
+    .hero-left { padding-bottom: 80px; }
+    .hero h1 { font-size: 56px; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero p { font-size: 17px; margin-bottom: 36px; max-width: 420px; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 280px; border-radius: 36px 36px 0 0; padding: 20px 16px 0; }
+    .phone-bar { width: 80px; height: 4px; margin-bottom: 16px; }
+    .phone-header { margin-bottom: 16px; }
+    .phone-header h3 { font-size: 16px; }
+    .phone-search { padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+    .phone-cats { margin-bottom: 16px; gap: 8px; }
+    .phone-cat { font-size: 10px; padding: 6px 12px; }
+    .phone-card { padding: 12px; margin-bottom: 10px; gap: 10px; }
+    .phone-card-icon { width: 40px; height: 40px; font-size: 18px; }
+    .phone-card-info h4 { font-size: 12px; }
+    .phone-card-info p { font-size: 10px; }
+    .phone-card-dist { font-size: 10px; }
+
+    /* Stats */
+    .stats { padding: 32px 48px; }
+    .stat-num { font-size: 32px; }
+
+    /* Sections */
+    .section { padding: 80px 48px; }
+    .section-title { font-size: 38px; letter-spacing: -1px; }
+
+    /* Categories */
+    .categories-grid { gap: 16px; }
+    .cat-card { padding: 28px 24px; }
+    .cat-icon { width: 52px; height: 52px; font-size: 26px; margin-bottom: 16px; }
+    .cat-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .cat-card p { font-size: 13px; }
+
+    /* Featured */
+    .featured { padding: 80px 48px; }
+    .featured-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .featured-img { height: 140px; font-size: 60px; }
+
+    /* CTA */
+    .cta-section { padding: 80px 48px; }
+    .cta-section .section-title { font-size: 44px; }
+    .cta-section .section-sub { max-width: 540px; }
+  }
+
+  /* =====================
+     WIDE — 1280px+
+  ===================== */
+  @media (min-width: 1280px) {
+    nav { padding: 0 64px; }
+    .hero { padding: 80px 64px 0; }
+    .stats { padding: 32px 64px; }
+    .section { padding: 80px 64px; }
+    .featured { padding: 80px 64px; }
+    .cta-section { padding: 80px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CSS-only hamburger toggle -->
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+
+<!-- Mobile Drawer -->
+<div class="nav-drawer" role="navigation" aria-label="Mobile navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="directory.html">Explore Map</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+
+  <!-- Desktop nav links -->
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+
+  <!-- Hamburger (mobile only) -->
+  <label for="nav-toggle" class="hamburger" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🐶 &nbsp; 50,000+ Dog-Friendly Spots</div>
+    <h1>Every Place <span>Your Dog</span> Will Love</h1>
+    <p>Fetch is the one-stop app for discovering dog-friendly trails, cafés, groomers, parks, and more — all in one place, near you.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">🐾 &nbsp; Get the App — Free</a>
+      <a href="directory.html" class="btn-secondary">Explore the Map →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="phone-mockup">
+      <div class="phone-bar"></div>
+      <div class="phone-header">
+        <div>
+          <h3>Good Morning! 🐾</h3>
+          <div class="phone-location">📍 San Jose, CA</div>
+        </div>
+      </div>
+      <div class="phone-search">🔍 &nbsp; Search trails, parks, cafés...</div>
+      <div class="phone-cats">
+        <div class="phone-cat active">All</div>
+        <div class="phone-cat">🥾 Trails</div>
+        <div class="phone-cat">🍕 Dining</div>
+        <div class="phone-cat">✂️ Grooming</div>
+        <div class="phone-cat">🌳 Parks</div>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#E8F5E9">🥾</div>
+        <div class="phone-card-info">
+          <h4>Alum Rock Trail</h4>
+          <p>Off-leash allowed · 4.2 mi</p>
+        </div>
+        <span class="phone-card-dist">0.8mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FFF3E0">☕</div>
+        <div class="phone-card-info">
+          <h4>Chromatic Coffee</h4>
+          <p>Dog-friendly patio · Open now</p>
+        </div>
+        <span class="phone-card-dist">1.2mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FCE4EC">✂️</div>
+        <div class="phone-card-info">
+          <h4>The Pampered Pup</h4>
+          <p>Full grooming · Spa services</p>
+        </div>
+        <span class="phone-card-dist">2.1mi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Dog-Friendly Spots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Cities Covered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">120K</div>
+    <div class="stat-label">Happy Pups</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">App Store Rating</div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-label">Explore by Category</div>
+  <h2 class="section-title">Every Dog Day, Sorted</h2>
+  <p class="section-sub">Whether you're looking for an adventure trail or a quick grooming session, Fetch has every category covered and reviewed.</p>
+
+  CTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch — Dog-Friendly Everywhere</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1C3A2B;
+    --green-mid: #2D5A3D;
+    --lime: #8BC34A;
+    --orange: #FF6B35;
+    --cream: #FBF7F0;
+    --text: #1A1A1A;
+    --muted: #6B7280;
+    --card-bg: #FFFFFF;
+    --border: #E8E3DC;
+    /* Touch targets */
+    --touch-min: 44px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* =====================
+     NAV — MOBILE FIRST
+  ===================== */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 60px;
+    background: var(--green);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--lime);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* Hamburger toggle — hidden checkbox */
+  #nav-toggle { display: none; }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span {
+    display: block;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Animate to X when open */
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile nav drawer */
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--green);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 0 16px;
+    z-index: 199;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+
+  .nav-drawer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-drawer ul li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 24px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-drawer ul li a:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  .nav-drawer .nav-cta-mobile {
+    margin: 12px 24px 0;
+    background: var(--lime);
+    color: var(--green) !important;
+    border-radius: 10px;
+    font-weight: 700 !important;
+    justify-content: center;
+  }
+
+  /* Desktop nav links — hidden on mobile */
+  .nav-links {
+    display: none;
+    gap: 28px;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    background: var(--lime);
+    color: var(--green) !important;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    min-height: var(--touch-min);
+    display: flex !important;
+    align-items: center;
+  }
+
+  /* =====================
+     HERO — MOBILE FIRST
+  ===================== */
+  .hero {
+    background: var(--green);
+    padding: 48px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    overflow: hidden;
+  }
+  .hero-left { padding-bottom: 0; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(139,195,74,0.15);
+    border: 1px solid rgba(139,195,74,0.3);
+    color: var(--lime);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--lime); }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:active,
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--lime);
+    color: var(--green);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+  }
+
+  /* Phone mockup */
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .phone-mockup {
+    width: 240px;
+    background: #fff;
+    border-radius: 30px 30px 0 0;
+    padding: 16px 14px 0;
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.3);
+  }
+  .phone-bar {
+    width: 60px;
+    height: 3px;
+    background: #E0E0E0;
+    border-radius: 100px;
+    margin: 0 auto 14px;
+  }
+  .phone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .phone-header h3 { font-size: 14px; font-weight: 700; }
+  .phone-location { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+  .phone-search {
+    background: #F5F5F5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phone-cats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .phone-cats::-webkit-scrollbar { display: none; }
+  .phone-cat {
+    background: var(--green);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .phone-cat.active { background: var(--lime); color: var(--green); }
+  .phone-card {
+    background: #F9F9F9;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .phone-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phone-card-info h4 { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .phone-card-info p { font-size: 9px; color: var(--muted); }
+  .phone-card-dist { font-size: 9px; font-weight: 600; color: var(--orange); margin-left: auto; flex-shrink: 0; }
+
+  /* =====================
+     STATS — MOBILE FIRST
+  ===================== */
+  .stats {
+    background: var(--orange);
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; margin-top: 4px; }
+
+  /* =====================
+     SECTIONS — MOBILE FIRST
+  ===================== */
+  .section { padding: 52px 20px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 100%;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    min-height: var(--touch-min);
+  }
+  .cat-card:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      border-color: var(--lime);
+    }
+  }
+  .cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .cat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cat-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cat-count {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--cream);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  /* FEATURED */
+  .featured { background: var(--green); padding: 52px 20px; }
+  .featured .section-title { color: #fff; }
+  .featured .section-sub { color: rgba(255,255,255,0.6); }
+  .featured .section-label { color: var(--lime); }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .featured-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-img {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+  }
+  .featured-body { padding: 16px; }
+  .featured-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--lime);
+    margin-bottom: 6px;
+  }
+  .featured-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .featured-body p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .featured-meta span { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .featured-meta .rating { color: var(--lime); font-weight: 700; font-size: 13px; }
+
+  /* CTA */
+  .cta-section {
+    padding: 52px 20px;
+    text-align: center;
+    background: var(--cream);
+  }
+  .cta-section .section-title { font-size: 30px; }
+  .cta-section .section-sub { margin: 0 auto 32px; }
+
+  .cta-apps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .app-btn {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--touch-min);
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .app-btn:active { transform: scale(0.97); }
+  .app-btn span { font-size: 20px; }
+
+  /* =====================
+     TABLET — 768px+
+  ===================== */
+  @media (min-width: 768px) {
+    /* Nav */
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; } /* always hidden on tablet+ */
+    .nav-links { display: flex; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 32px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      min-height: 480px;
+    }
+    .hero-left { padding-bottom: 64px; }
+    .hero h1 { font-size: 44px; letter-spacing: -1.2px; }
+    .hero p { font-size: 16px; max-width: 400px; }
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary { flex: 0 0 auto; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 260px; }
+
+    /* Stats */
+    .stats {
+      padding: 32px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-num { font-size: 30px; }
+
+    /* Sections */
+    .section { padding: 64px 32px; }
+    .section-title { font-size: 34px; letter-spacing: -0.8px; }
+    .section-sub { max-width: 480px; }
+
+    /* Categories — 4 cols on tablet */
+    .categories-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-card { padding: 24px 20px; }
+
+    /* Featured — 2 cols on tablet */
+    .featured { padding: 64px 32px; }
+    .featured-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    /* CTA */
+    .cta-section { padding: 64px 32px; }
+    .cta-section .section-title { font-size: 38px; }
+    .cta-apps {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  /* =====================
+     DESKTOP — 1024px+
+  ===================== */
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+
+    /* Hero */
+    .hero {
+      padding: 80px 48px 0;
+      gap: 48px;
+      min-height: 560px;
+    }
+    .hero-left { padding-bottom: 80px; }
+    .hero h1 { font-size: 56px; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero p { font-size: 17px; margin-bottom: 36px; max-width: 420px; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 280px; border-radius: 36px 36px 0 0; padding: 20px 16px 0; }
+    .phone-bar { width: 80px; height: 4px; margin-bottom: 16px; }
+    .phone-header { margin-bottom: 16px; }
+    .phone-header h3 { font-size: 16px; }
+    .phone-search { padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+    .phone-cats { margin-bottom: 16px; gap: 8px; }
+    .phone-cat { font-size: 10px; padding: 6px 12px; }
+    .phone-card { padding: 12px; margin-bottom: 10px; gap: 10px; }
+    .phone-card-icon { width: 40px; height: 40px; font-size: 18px; }
+    .phone-card-info h4 { font-size: 12px; }
+    .phone-card-info p { font-size: 10px; }
+    .phone-card-dist { font-size: 10px; }
+
+    /* Stats */
+    .stats { padding: 32px 48px; }
+    .stat-num { font-size: 32px; }
+
+    /* Sections */
+    .section { padding: 80px 48px; }
+    .section-title { font-size: 38px; letter-spacing: -1px; }
+
+    /* Categories */
+    .categories-grid { gap: 16px; }
+    .cat-card { padding: 28px 24px; }
+    .cat-icon { width: 52px; height: 52px; font-size: 26px; margin-bottom: 16px; }
+    .cat-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .cat-card p { font-size: 13px; }
+
+    /* Featured */
+    .featured { padding: 80px 48px; }
+    .featured-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .featured-img { height: 140px; font-size: 60px; }
+
+    /* CTA */
+    .cta-section { padding: 80px 48px; }
+    .cta-section .section-title { font-size: 44px; }
+    .cta-section .section-sub { max-width: 540px; }
+  }
+
+  /* =====================
+     WIDE — 1280px+
+  ===================== */
+  @media (min-width: 1280px) {
+    nav { padding: 0 64px; }
+    .hero { padding: 80px 64px 0; }
+    .stats { padding: 32px 64px; }
+    .section { padding: 80px 64px; }
+    .featured { padding: 80px 64px; }
+    .cta-section { padding: 80px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CSS-only hamburger toggle -->
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+
+<!-- Mobile Drawer -->
+<div class="nav-drawer" role="navigation" aria-label="Mobile navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="directory.html">Explore Map</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+
+  <!-- Desktop nav links -->
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+
+  <!-- Hamburger (mobile only) -->
+  <label for="nav-toggle" class="hamburger" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🐶 &nbsp; 50,000+ Dog-Friendly Spots</div>
+    <h1>Every Place <span>Your Dog</span> Will Love</h1>
+    <p>Fetch is the one-stop app for discovering dog-friendly trails, cafés, groomers, parks, and more — all in one place, near you.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">🐾 &nbsp; Get the App — Free</a>
+      <a href="directory.html" class="btn-secondary">Explore the Map →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="phone-mockup">
+      <div class="phone-bar"></div>
+      <div class="phone-header">
+        <div>
+          <h3>Good Morning! 🐾</h3>
+          <div class="phone-location">📍 San Jose, CA</div>
+        </div>
+      </div>
+      <div class="phone-search">🔍 &nbsp; Search trails, parks, cafés...</div>
+      <div class="phone-cats">
+        <div class="phone-cat active">All</div>
+        <div class="phone-cat">🥾 Trails</div>
+        <div class="phone-cat">🍕 Dining</div>
+        <div class="phone-cat">✂️ Grooming</div>
+        <div class="phone-cat">🌳 Parks</div>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#E8F5E9">🥾</div>
+        <div class="phone-card-info">
+          <h4>Alum Rock Trail</h4>
+          <p>Off-leash allowed · 4.2 mi</p>
+        </div>
+        <span class="phone-card-dist">0.8mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FFF3E0">☕</div>
+        <div class="phone-card-info">
+          <h4>Chromatic Coffee</h4>
+          <p>Dog-friendly patio · Open now</p>
+        </div>
+        <span class="phone-card-dist">1.2mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FCE4EC">✂️</div>
+        <div class="phone-card-info">
+          <h4>The Pampered Pup</h4>
+          <p>Full grooming · Spa services</p>
+        </div>
+        <span class="phone-card-dist">2.1mi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Dog-Friendly Spots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Cities Covered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">120K</div>
+    <div class="stat-label">Happy Pups</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">App Store Rating</div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-label">Explore by Category</div>
+  <h2 class="section-title">Every Dog Day, Sorted</h2>
+  <p class="section-sub">Whether you're looking for an adventure trail or a quick grooming session, Fetch has every category covered and reviewed.</p>
+
+  <div class="categories-grid">
+    <a href="directory.html?cat=trail" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">2,400 spots</span>
+      <div class="cat-icon" style="background:#E8F5E9">🥾</div>
+      <h3>Trails & Hikes</h3>
+      <p>Off-leash & on-leash trails rated by dog-friendliness and difficulty.</p>
+    </a>
+    <a href="directory.html?cat=dining" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">8,200 spots</span>
+      <div class="cat-icon" style="background:#FFF3E0">🍕</div>
+      <h3>Dog-Friendly Dining</h3>
+      <p>Patios, cafés, breweries, and restaurants that welcome your pup.</p>
+    </a>
+    <a href="directory.html?cat=grooming" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">3,100 spots</span>
+      <div class="cat-icon" style="background:#FCE4EC">✂️</div>
+      <h3>Grooming & Parlors</h3>
+      <p>Groomers, spas, self-wash stations, and mobile grooming vans.</p>
+    </a>
+    <a href="directory.html?cat=park" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">1,800 spots</span>
+      <div class="cat-icon" style="background:#E3F2FD">🌳</div>
+      <h3>Dog Parks</h3>
+      <p>Off-leash parks with fenced areas, agility equipment, and water.</p>
+    </a>
+    <a href="directory.html?cat=beach" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">900 spots</span>
+      <div class="cat-icon" style="background:#F3E5F5">🏖️</div>
+      <h3>Beaches & Lakes</h3>
+      <p>Dog-allowed beaches and swimming spots — let them splash!</p>
+    </a>
+    <a href="directory.html?cat=vet" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">5,600 spots</span>
+      <div class="cat-icon" style="background:#FFFDE7">🏥</div>
+      <h3>Vets & Pet Care</h3>
+      <p>Emergency vets, regular checkups, and specialty pet care.</p>
+    </a>
+    <a href="directory.html" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">4,200 spots</span>
+      <div class="cat-icon" style="background:#E8F5E9">🛒</div>
+      <h3>Pet Stores</h3>
+      <p>Dog-welcome stores — from boutique to big box, with reviews.</p>
+    </a>
+    <a href="directory.html?cat=hotel" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">1,100 spots</span>
+      <div class="cat-icon" style="background:#FBE9E7">🏨</div>
+      <h3>Dog-Friendly Hotels</h3>
+      <p>Hotels and rentals that genuinely welcome your dog — no fees hidden.</p>
+    </a>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured">
+  <div class="section-label">Featured Near You</div>
+  <h2 class="section-title">Top Picks This Week</h2>
+  <p class="section-sub">Community-reviewed and Fetch-verified spots your dog will actually enjoy.</p>
+
+    <div class="featured-grid">
+    <a href="place-detail-alum-rock-canyon-trail.html" class="featured-card" style="text-decoration:none;">
+      <div class="featured-img" style="background:#1A3D2B">🥾</div>
+      <div class="featured-body">
+        <div class="featured-tag">Trail · Off-Leash</div>
+        <h3>Alum Rock Canyon Trail</h3>
+        <p>Shaded 4.2mi loop with creek access. Great for energetic breeds.</p>
+        <div class="featured-meta">
+          <span>📍 0.8 mi away</span>
+          <span class="rating">★ 4.9</span>
+        </div>
+      </div>
+    </a>
+    <a href="place-detail-roys-station-coffee.html" class="featured-card" style="text-decoration:none;">
+      <div class="featured-img" style="background:#2D1B00">☕</div>
+      <div class="featured-body">
+        <div class="featured-tag">Café · Dog Patio</div>
+        <h3>Roy's Station Coffee</h3>
+        <p>Dog-friendly patio in Japantown. Water bowls and treats provided.</p>
+        <div class="featured-meta">
+          <span>📍 1.2 mi away</span>
+          <span class="rating">★ 4.8</span>
+        </div>
+      </div>
+    </a>
+    <a href="place-detail-the-pampered-pup.html" class="featured-card" style="text-decoration:none;">
+      <div class="featured-img" style="background:#2B1A2D">✂️</div>
+      <div class="featured-body">
+        <div class="featured-tag">Grooming · Spa</div>
+        <h3>The Pampered Pup</h3>
+        <p>Full-service grooming with organic products. Anxiety-free techniques.</p>
+        <div class="featured-meta">
+          <span>📍 2.1 mi away</span>
+          <span class="rating">★ 4.9</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label">Get Started</div>
+  <h2 class="section-title">Your Dog Deserves Better Adventures</h2>
+  <p class="section-sub">Download Fetch for free. No ads, no paywalls on the basics — just every dog-friendly spot your pup will love, organized and reviewed.</p>
+  <div class="cta-apps">
+    <a href="#" class="app-btn"><span>🍎</span> Download on App Store</a>
+    <a href="#" class="app-btn"><span>🤖</span> Get it on Google Play</a>
+  </div>
+</section>
+
+</body>
+</html>
+
+<a href="place-detail-the-pampered-pup.html" class="featured-card" style="text-decoration:none;">g="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch — Dog-Friendly Everywhere</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1C3A2B;
+    --green-mid: #2D5A3D;
+    --lime: #8BC34A;
+    --orange: #FF6B35;
+    --cream: #FBF7F0;
+    --text: #1A1A1A;
+    --muted: #6B7280;
+    --card-bg: #FFFFFF;
+    --border: #E8E3DC;
+    /* Touch targets */
+    --touch-min: 44px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* =====================
+     NAV — MOBILE FIRST
+  ===================== */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 60px;
+    background: var(--green);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--lime);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* Hamburger toggle — hidden checkbox */
+  #nav-toggle { display: none; }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span {
+    display: block;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Animate to X when open */
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile nav drawer */
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--green);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 0 16px;
+    z-index: 199;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+
+  .nav-drawer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-drawer ul li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 24px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-drawer ul li a:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  .nav-drawer .nav-cta-mobile {
+    margin: 12px 24px 0;
+    background: var(--lime);
+    color: var(--green) !important;
+    border-radius: 10px;
+    font-weight: 700 !important;
+    justify-content: center;
+  }
+
+  /* Desktop nav links — hidden on mobile */
+  .nav-links {
+    display: none;
+    gap: 28px;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    background: var(--lime);
+    color: var(--green) !important;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    min-height: var(--touch-min);
+    display: flex !important;
+    align-items: center;
+  }
+
+  /* =====================
+     HERO — MOBILE FIRST
+  ===================== */
+  .hero {
+    background: var(--green);
+    padding: 48px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    overflow: hidden;
+  }
+  .hero-left { padding-bottom: 0; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(139,195,74,0.15);
+    border: 1px solid rgba(139,195,74,0.3);
+    color: var(--lime);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--lime); }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:active,
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--lime);
+    color: var(--green);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+  }
+
+  /* Phone mockup */
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .phone-mockup {
+    width: 240px;
+    background: #fff;
+    border-radius: 30px 30px 0 0;
+    padding: 16px 14px 0;
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.3);
+  }
+  .phone-bar {
+    width: 60px;
+    height: 3px;
+    background: #E0E0E0;
+    border-radius: 100px;
+    margin: 0 auto 14px;
+  }
+  .phone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .phone-header h3 { font-size: 14px; font-weight: 700; }
+  .phone-location { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+  .phone-search {
+    background: #F5F5F5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phone-cats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .phone-cats::-webkit-scrollbar { display: none; }
+  .phone-cat {
+    background: var(--green);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .phone-cat.active { background: var(--lime); color: var(--green); }
+  .phone-card {
+    background: #F9F9F9;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .phone-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phone-card-info h4 { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .phone-card-info p { font-size: 9px; color: var(--muted); }
+  .phone-card-dist { font-size: 9px; font-weight: 600; color: var(--orange); margin-left: auto; flex-shrink: 0; }
+
+  /* =====================
+     STATS — MOBILE FIRST
+  ===================== */
+  .stats {
+    background: var(--orange);
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; margin-top: 4px; }
+
+  /* =====================
+     SECTIONS — MOBILE FIRST
+  ===================== */
+  .section { padding: 52px 20px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 100%;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    min-height: var(--touch-min);
+  }
+  .cat-card:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      border-color: var(--lime);
+    }
+  }
+  .cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .cat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cat-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cat-count {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--cream);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  /* FEATURED */
+  .featured { background: var(--green); padding: 52px 20px; }
+  .featured .section-title { color: #fff; }
+  .featured .section-sub { color: rgba(255,255,255,0.6); }
+  .featured .section-label { color: var(--lime); }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .featured-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-img {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+  }
+  .featured-body { padding: 16px; }
+  .featured-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--lime);
+    margin-bottom: 6px;
+  }
+  .featured-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .featured-body p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .featured-meta span { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .featured-meta .rating { color: var(--lime); font-weight: 700; font-size: 13px; }
+
+  /* CTA */
+  .cta-section {
+    padding: 52px 20px;
+    text-align: center;
+    background: var(--cream);
+  }
+  .cta-section .section-title { font-size: 30px; }
+  .cta-section .section-sub { margin: 0 auto 32px; }
+
+  .cta-apps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .app-btn {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--touch-min);
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .app-btn:active { transform: scale(0.97); }
+  .app-btn span { font-size: 20px; }
+
+  /* =====================
+     TABLET — 768px+
+  ===================== */
+  @media (min-width: 768px) {
+    /* Nav */
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; } /* always hidden on tablet+ */
+    .nav-links { display: flex; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 32px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      min-height: 480px;
+    }
+    .hero-left { padding-bottom: 64px; }
+    .hero h1 { font-size: 44px; letter-spacing: -1.2px; }
+    .hero p { font-size: 16px; max-width: 400px; }
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary { flex: 0 0 auto; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 260px; }
+
+    /* Stats */
+    .stats {
+      padding: 32px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-num { font-size: 30px; }
+
+    /* Sections */
+    .section { padding: 64px 32px; }
+    .section-title { font-size: 34px; letter-spacing: -0.8px; }
+    .section-sub { max-width: 480px; }
+
+    /* Categories — 4 cols on tablet */
+    .categories-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-card { padding: 24px 20px; }
+
+    /* Featured — 2 cols on tablet */
+    .featured { padding: 64px 32px; }
+    .featured-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    /* CTA */
+    .cta-section { padding: 64px 32px; }
+    .cta-section .section-title { font-size: 38px; }
+    .cta-apps {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  /* =====================
+     DESKTOP — 1024px+
+  ===================== */
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+
+    /* Hero */
+    .hero {
+      padding: 80px 48px 0;
+      gap: 48px;
+      min-height: 560px;
+    }
+    .hero-left { padding-bottom: 80px; }
+    .hero h1 { font-size: 56px; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero p { font-size: 17px; margin-bottom: 36px; max-width: 420px; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 280px; border-radius: 36px 36px 0 0; padding: 20px 16px 0; }
+    .phone-bar { width: 80px; height: 4px; margin-bottom: 16px; }
+    .phone-header { margin-bottom: 16px; }
+    .phone-header h3 { font-size: 16px; }
+    .phone-search { padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+    .phone-cats { margin-bottom: 16px; gap: 8px; }
+    .phone-cat { font-size: 10px; padding: 6px 12px; }
+    .phone-card { padding: 12px; margin-bottom: 10px; gap: 10px; }
+    .phone-card-icon { width: 40px; height: 40px; font-size: 18px; }
+    .phone-card-info h4 { font-size: 12px; }
+    .phone-card-info p { font-size: 10px; }
+    .phone-card-dist { font-size: 10px; }
+
+    /* Stats */
+    .stats { padding: 32px 48px; }
+    .stat-num { font-size: 32px; }
+
+    /* Sections */
+    .section { padding: 80px 48px; }
+    .section-title { font-size: 38px; letter-spacing: -1px; }
+
+    /* Categories */
+    .categories-grid { gap: 16px; }
+    .cat-card { padding: 28px 24px; }
+    .cat-icon { width: 52px; height: 52px; font-size: 26px; margin-bottom: 16px; }
+    .cat-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .cat-card p { font-size: 13px; }
+
+    /* Featured */
+    .featured { padding: 80px 48px; }
+    .featured-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .featured-img { height: 140px; font-size: 60px; }
+
+    /* CTA */
+    .cta-section { padding: 80px 48px; }
+    .cta-section .section-title { font-size: 44px; }
+    .cta-section .section-sub { max-width: 540px; }
+  }
+
+  /* =====================
+     WIDE — 1280px+
+  ===================== */
+  @media (min-width: 1280px) {
+    nav { padding: 0 64px; }
+    .hero { padding: 80px 64px 0; }
+    .stats { padding: 32px 64px; }
+    .section { padding: 80px 64px; }
+    .featured { padding: 80px 64px; }
+    .cta-section { padding: 80px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CSS-only hamburger toggle -->
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+
+<!-- Mobile Drawer -->
+<div class="nav-drawer" role="navigation" aria-label="Mobile navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="directory.html">Explore Map</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+
+  <!-- Desktop nav links -->
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+
+  <!-- Hamburger (mobile only) -->
+  <label for="nav-toggle" class="hamburger" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🐶 &nbsp; 50,000+ Dog-Friendly Spots</div>
+    <h1>Every Place <span>Your Dog</span> Will Love</h1>
+    <p>Fetch is the one-stop app for discovering dog-friendly trails, cafés, groomers, parks, and more — all in one place, near you.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">🐾 &nbsp; Get the App — Free</a>
+      <a href="directory.html" class="btn-secondary">Explore the Map →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="phone-mockup">
+      <div class="phone-bar"></div>
+      <div class="phone-header">
+        <div>
+          <h3>Good Morning! 🐾</h3>
+          <div class="phone-location">📍 San Jose, CA</div>
+        </div>
+      </div>
+      <div class="phone-search">🔍 &nbsp; Search trails, parks, cafés...</div>
+      <div class="phone-cats">
+        <div class="phone-cat active">All</div>
+        <div class="phone-cat">🥾 Trails</div>
+        <div class="phone-cat">🍕 Dining</div>
+        <div class="phone-cat">✂️ Grooming</div>
+        <div class="phone-cat">🌳 Parks</div>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#E8F5E9">🥾</div>
+        <div class="phone-card-info">
+          <h4>Alum Rock Trail</h4>
+          <p>Off-leash allowed · 4.2 mi</p>
+        </div>
+        <span class="phone-card-dist">0.8mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FFF3E0">☕</div>
+        <div class="phone-card-info">
+          <h4>Chromatic Coffee</h4>
+          <p>Dog-friendly patio · Open now</p>
+        </div>
+        <span class="phone-card-dist">1.2mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FCE4EC">✂️</div>
+        <div class="phone-card-info">
+          <h4>The Pampered Pup</h4>
+          <p>Full grooming · Spa services</p>
+        </div>
+        <span class="phone-card-dist">2.1mi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Dog-Friendly Spots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Cities Covered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">120K</div>
+    <div class="stat-label">Happy Pups</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">App Store Rating</div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-label">Explore by Category</div>
+  <h2 class="section-title">Every Dog Day, Sorted</h2>
+  <p class="section-sub">Whether you're looking for an adventure trail or a quick grooming session, Fetch has every category covered and reviewed.</p>
+
+  CTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch — Dog-Friendly Everywhere</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1C3A2B;
+    --green-mid: #2D5A3D;
+    --lime: #8BC34A;
+    --orange: #FF6B35;
+    --cream: #FBF7F0;
+    --text: #1A1A1A;
+    --muted: #6B7280;
+    --card-bg: #FFFFFF;
+    --border: #E8E3DC;
+    /* Touch targets */
+    --touch-min: 44px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* =====================
+     NAV — MOBILE FIRST
+  ===================== */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 60px;
+    background: var(--green);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--lime);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* Hamburger toggle — hidden checkbox */
+  #nav-toggle { display: none; }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span {
+    display: block;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Animate to X when open */
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile nav drawer */
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--green);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 0 16px;
+    z-index: 199;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+
+  .nav-drawer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-drawer ul li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 24px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-drawer ul li a:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  .nav-drawer .nav-cta-mobile {
+    margin: 12px 24px 0;
+    background: var(--lime);
+    color: var(--green) !important;
+    border-radius: 10px;
+    font-weight: 700 !important;
+    justify-content: center;
+  }
+
+  /* Desktop nav links — hidden on mobile */
+  .nav-links {
+    display: none;
+    gap: 28px;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    background: var(--lime);
+    color: var(--green) !important;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    min-height: var(--touch-min);
+    display: flex !important;
+    align-items: center;
+  }
+
+  /* =====================
+     HERO — MOBILE FIRST
+  ===================== */
+  .hero {
+    background: var(--green);
+    padding: 48px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    overflow: hidden;
+  }
+  .hero-left { padding-bottom: 0; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(139,195,74,0.15);
+    border: 1px solid rgba(139,195,74,0.3);
+    color: var(--lime);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--lime); }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:active,
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--lime);
+    color: var(--green);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+  }
+
+  /* Phone mockup */
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .phone-mockup {
+    width: 240px;
+    background: #fff;
+    border-radius: 30px 30px 0 0;
+    padding: 16px 14px 0;
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.3);
+  }
+  .phone-bar {
+    width: 60px;
+    height: 3px;
+    background: #E0E0E0;
+    border-radius: 100px;
+    margin: 0 auto 14px;
+  }
+  .phone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .phone-header h3 { font-size: 14px; font-weight: 700; }
+  .phone-location { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+  .phone-search {
+    background: #F5F5F5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phone-cats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .phone-cats::-webkit-scrollbar { display: none; }
+  .phone-cat {
+    background: var(--green);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .phone-cat.active { background: var(--lime); color: var(--green); }
+  .phone-card {
+    background: #F9F9F9;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .phone-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phone-card-info h4 { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .phone-card-info p { font-size: 9px; color: var(--muted); }
+  .phone-card-dist { font-size: 9px; font-weight: 600; color: var(--orange); margin-left: auto; flex-shrink: 0; }
+
+  /* =====================
+     STATS — MOBILE FIRST
+  ===================== */
+  .stats {
+    background: var(--orange);
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; margin-top: 4px; }
+
+  /* =====================
+     SECTIONS — MOBILE FIRST
+  ===================== */
+  .section { padding: 52px 20px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 100%;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    min-height: var(--touch-min);
+  }
+  .cat-card:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      border-color: var(--lime);
+    }
+  }
+  .cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .cat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cat-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cat-count {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--cream);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  /* FEATURED */
+  .featured { background: var(--green); padding: 52px 20px; }
+  .featured .section-title { color: #fff; }
+  .featured .section-sub { color: rgba(255,255,255,0.6); }
+  .featured .section-label { color: var(--lime); }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .featured-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .featured-img {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+  }
+  .featured-body { padding: 16px; }
+  .featured-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--lime);
+    margin-bottom: 6px;
+  }
+  .featured-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .featured-body p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .featured-meta span { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .featured-meta .rating { color: var(--lime); font-weight: 700; font-size: 13px; }
+
+  /* CTA */
+  .cta-section {
+    padding: 52px 20px;
+    text-align: center;
+    background: var(--cream);
+  }
+  .cta-section .section-title { font-size: 30px; }
+  .cta-section .section-sub { margin: 0 auto 32px; }
+
+  .cta-apps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .app-btn {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--touch-min);
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .app-btn:active { transform: scale(0.97); }
+  .app-btn span { font-size: 20px; }
+
+  /* =====================
+     TABLET — 768px+
+  ===================== */
+  @media (min-width: 768px) {
+    /* Nav */
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; } /* always hidden on tablet+ */
+    .nav-links { display: flex; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 32px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      min-height: 480px;
+    }
+    .hero-left { padding-bottom: 64px; }
+    .hero h1 { font-size: 44px; letter-spacing: -1.2px; }
+    .hero p { font-size: 16px; max-width: 400px; }
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary { flex: 0 0 auto; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 260px; }
+
+    /* Stats */
+    .stats {
+      padding: 32px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-num { font-size: 30px; }
+
+    /* Sections */
+    .section { padding: 64px 32px; }
+    .section-title { font-size: 34px; letter-spacing: -0.8px; }
+    .section-sub { max-width: 480px; }
+
+    /* Categories — 4 cols on tablet */
+    .categories-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-card { padding: 24px 20px; }
+
+    /* Featured — 2 cols on tablet */
+    .featured { padding: 64px 32px; }
+    .featured-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    /* CTA */
+    .cta-section { padding: 64px 32px; }
+    .cta-section .section-title { font-size: 38px; }
+    .cta-apps {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  /* =====================
+     DESKTOP — 1024px+
+  ===================== */
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+
+    /* Hero */
+    .hero {
+      padding: 80px 48px 0;
+      gap: 48px;
+      min-height: 560px;
+    }
+    .hero-left { padding-bottom: 80px; }
+    .hero h1 { font-size: 56px; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero p { font-size: 17px; margin-bottom: 36px; max-width: 420px; }
+
+    /* Phone mockup */
+    .phone-mockup { width: 280px; border-radius: 36px 36px 0 0; padding: 20px 16px 0; }
+    .phone-bar { width: 80px; height: 4px; margin-bottom: 16px; }
+    .phone-header { margin-bottom: 16px; }
+    .phone-header h3 { font-size: 16px; }
+    .phone-search { padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+    .phone-cats { margin-bottom: 16px; gap: 8px; }
+    .phone-cat { font-size: 10px; padding: 6px 12px; }
+    .phone-card { padding: 12px; margin-bottom: 10px; gap: 10px; }
+    .phone-card-icon { width: 40px; height: 40px; font-size: 18px; }
+    .phone-card-info h4 { font-size: 12px; }
+    .phone-card-info p { font-size: 10px; }
+    .phone-card-dist { font-size: 10px; }
+
+    /* Stats */
+    .stats { padding: 32px 48px; }
+    .stat-num { font-size: 32px; }
+
+    /* Sections */
+    .section { padding: 80px 48px; }
+    .section-title { font-size: 38px; letter-spacing: -1px; }
+
+    /* Categories */
+    .categories-grid { gap: 16px; }
+    .cat-card { padding: 28px 24px; }
+    .cat-icon { width: 52px; height: 52px; font-size: 26px; margin-bottom: 16px; }
+    .cat-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .cat-card p { font-size: 13px; }
+
+    /* Featured */
+    .featured { padding: 80px 48px; }
+    .featured-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .featured-img { height: 140px; font-size: 60px; }
+
+    /* CTA */
+    .cta-section { padding: 80px 48px; }
+    .cta-section .section-title { font-size: 44px; }
+    .cta-section .section-sub { max-width: 540px; }
+  }
+
+  /* =====================
+     WIDE — 1280px+
+  ===================== */
+  @media (min-width: 1280px) {
+    nav { padding: 0 64px; }
+    .hero { padding: 80px 64px 0; }
+    .stats { padding: 32px 64px; }
+    .section { padding: 80px 64px; }
+    .featured { padding: 80px 64px; }
+    .cta-section { padding: 80px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CSS-only hamburger toggle -->
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+
+<!-- Mobile Drawer -->
+<div class="nav-drawer" role="navigation" aria-label="Mobile navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="directory.html">Explore Map</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+
+  <!-- Desktop nav links -->
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+
+  <!-- Hamburger (mobile only) -->
+  <label for="nav-toggle" class="hamburger" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🐶 &nbsp; 50,000+ Dog-Friendly Spots</div>
+    <h1>Every Place <span>Your Dog</span> Will Love</h1>
+    <p>Fetch is the one-stop app for discovering dog-friendly trails, cafés, groomers, parks, and more — all in one place, near you.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">🐾 &nbsp; Get the App — Free</a>
+      <a href="directory.html" class="btn-secondary">Explore the Map →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="phone-mockup">
+      <div class="phone-bar"></div>
+      <div class="phone-header">
+        <div>
+          <h3>Good Morning! 🐾</h3>
+          <div class="phone-location">📍 San Jose, CA</div>
+        </div>
+      </div>
+      <div class="phone-search">🔍 &nbsp; Search trails, parks, cafés...</div>
+      <div class="phone-cats">
+        <div class="phone-cat active">All</div>
+        <div class="phone-cat">🥾 Trails</div>
+        <div class="phone-cat">🍕 Dining</div>
+        <div class="phone-cat">✂️ Grooming</div>
+        <div class="phone-cat">🌳 Parks</div>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#E8F5E9">🥾</div>
+        <div class="phone-card-info">
+          <h4>Alum Rock Trail</h4>
+          <p>Off-leash allowed · 4.2 mi</p>
+        </div>
+        <span class="phone-card-dist">0.8mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FFF3E0">☕</div>
+        <div class="phone-card-info">
+          <h4>Chromatic Coffee</h4>
+          <p>Dog-friendly patio · Open now</p>
+        </div>
+        <span class="phone-card-dist">1.2mi</span>
+      </div>
+      <div class="phone-card">
+        <div class="phone-card-icon" style="background:#FCE4EC">✂️</div>
+        <div class="phone-card-info">
+          <h4>The Pampered Pup</h4>
+          <p>Full grooming · Spa services</p>
+        </div>
+        <span class="phone-card-dist">2.1mi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Dog-Friendly Spots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Cities Covered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">120K</div>
+    <div class="stat-label">Happy Pups</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">App Store Rating</div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-label">Explore by Category</div>
+  <h2 class="section-title">Every Dog Day, Sorted</h2>
+  <p class="section-sub">Whether you're looking for an adventure trail or a quick grooming session, Fetch has every category covered and reviewed.</p>
+
+  <div class="categories-grid">
+    <a href="directory.html?cat=trail" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">2,400 spots</span>
+      <div class="cat-icon" style="background:#E8F5E9">🥾</div>
+      <h3>Trails & Hikes</h3>
+      <p>Off-leash & on-leash trails rated by dog-friendliness and difficulty.</p>
+    </a>
+    <a href="directory.html?cat=dining" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">8,200 spots</span>
+      <div class="cat-icon" style="background:#FFF3E0">🍕</div>
+      <h3>Dog-Friendly Dining</h3>
+      <p>Patios, cafés, breweries, and restaurants that welcome your pup.</p>
+    </a>
+    <a href="directory.html?cat=grooming" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">3,100 spots</span>
+      <div class="cat-icon" style="background:#FCE4EC">✂️</div>
+      <h3>Grooming & Parlors</h3>
+      <p>Groomers, spas, self-wash stations, and mobile grooming vans.</p>
+    </a>
+    <a href="directory.html?cat=park" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">1,800 spots</span>
+      <div class="cat-icon" style="background:#E3F2FD">🌳</div>
+      <h3>Dog Parks</h3>
+      <p>Off-leash parks with fenced areas, agility equipment, and water.</p>
+    </a>
+    <a href="directory.html?cat=beach" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">900 spots</span>
+      <div class="cat-icon" style="background:#F3E5F5">🏖️</div>
+      <h3>Beaches & Lakes</h3>
+      <p>Dog-allowed beaches and swimming spots — let them splash!</p>
+    </a>
+    <a href="directory.html?cat=vet" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">5,600 spots</span>
+      <div class="cat-icon" style="background:#FFFDE7">🏥</div>
+      <h3>Vets & Pet Care</h3>
+      <p>Emergency vets, regular checkups, and specialty pet care.</p>
+    </a>
+    <a href="directory.html" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">4,200 spots</span>
+      <div class="cat-icon" style="background:#E8F5E9">🛒</div>
+      <h3>Pet Stores</h3>
+      <p>Dog-welcome stores — from boutique to big box, with reviews.</p>
+    </a>
+    <a href="directory.html?cat=hotel" class="cat-card" style="text-decoration:none;color:inherit;">
+      <span class="cat-count">1,100 spots</span>
+      <div class="cat-icon" style="background:#FBE9E7">🏨</div>
+      <h3>Dog-Friendly Hotels</h3>
+      <p>Hotels and rentals that genuinely welcome your dog — no fees hidden.</p>
+    </a>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured">
+  <div class="section-label">Featured Near You</div>
+  <h2 class="section-title">Top Picks This Week</h2>
+  <p class="section-sub">Community-reviewed and Fetch-verified spots your dog will actually enjoy.</p>
+
+  <div class="featured-grid">
+    <a href="place-detail-alum-rock-canyon-trail.html" class="featured-card" style="text-decoration:none;">
+      <div class="featured-img" style="background:#1A3D2B">🥾</div>
+      <div class="featured-body">
+        <div class="featured-tag">Trail · Off-Leash</div>
+        <h3>Alum Rock Canyon Trail</h3>
+        <p>Shaded 4.2mi loop with creek access. Great for energetic breeds.</p>
+        <div class="featured-meta">
+          <span>📍 0.8 mi away</span>
+          <span class="rating">★ 4.9</span>
+        </div>
+      </div>
+    </a>
+    <a href="place-detail-roys-station-coffee.html" class="featured-card" style="text-decoration:none;">
+      <div class="featured-img" style="background:#2D1B00">☕</div>
+      <div class="featured-body">
+        <div class="featured-tag">Café · Dog Patio</div>
+        <h3>Roy's Station Coffee</h3>
+        <p>Dog-friendly patio in Japantown. Water bowls and treats provided.</p>
+        <div class="featured-meta">
+          <span>📍 1.2 mi away</span>
+          <span class="rating">★ 4.8</span>
+        </div>
+      </div>
+    </div>
+    <div class="featured-card">
+      <div class="featured-img" style="background:#2B1A2D">✂️</div>
+      <div class="featured-body">
+        <div class="featured-tag">Grooming · Spa</div>
+        <h3>The Pampered Pup</h3>
+        <p>Full-service grooming with organic products. Anxiety-free techniques.</p>
+        <div class="featured-meta">
+          <span>📍 2.1 mi away</span>
+          <span class="rating">★ 4.9</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label">Get Started</div>
+  <h2 class="section-title">Your Dog Deserves Better Adventures</h2>
+  <p class="section-sub">Download Fetch for free. No ads, no paywalls on the basics — just every dog-friendly spot your pup will love, organized and reviewed.</p>
+  <div class="cta-apps">
+    <a href="#" class="app-btn"><span>🍎</span> Download on App Store</a>
+    <a href="#" class="app-btn"><span>🤖</span> Get it on Google Play</a>
+  </a>
+</section>
+
+</body>
+</html>
+
+

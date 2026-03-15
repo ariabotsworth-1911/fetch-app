@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Fetch Works — Fetch</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --green:#1C3A2B; --green-mid:#2D5A3D; --lime:#8BC34A; --orange:#FF6B35; --cream:#FBF7F0; --text:#1A1A1A; --muted:#6B7280; --card-bg:#FFFFFF; --border:#E8E3DC; --touch-min:44px; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background: var(--green); position: sticky; top: 0; z-index: 200; }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .logo-icon { width: 34px; height: 34px; background: var(--lime); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  #nav-toggle { display: none; }
+  .hamburger { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: var(--touch-min); height: var(--touch-min); cursor: pointer; padding: 8px; border-radius: 8px; transition: background 0.2s; }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span { display: block; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; transform-origin: center; }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-drawer { display: none; position: fixed; top: 60px; left: 0; right: 0; background: var(--green); border-top: 1px solid rgba(255,255,255,0.1); padding: 8px 0 16px; z-index: 199; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+  .nav-drawer ul { list-style: none; display: flex; flex-direction: column; }
+  .nav-drawer ul li a { display: flex; align-items: center; min-height: var(--touch-min); padding: 0 24px; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.2s, background 0.2s; }
+  .nav-drawer ul li a:hover, .nav-drawer ul li a.active { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-drawer .nav-cta-mobile { margin: 12px 24px 0; background: var(--lime); color: var(--green) !important; border-radius: 10px; font-weight: 700 !important; justify-content: center; }
+  .nav-links { display: none; gap: 28px; list-style: none; align-items: center; }
+  .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: #fff; }
+  .nav-cta { background: var(--lime); color: var(--green) !important; padding: 10px 18px; border-radius: 8px; font-weight: 700 !important; min-height: var(--touch-min); display: flex !important; align-items: center; }
+
+  /* HERO */
+  .about-hero { background: var(--green); padding: 52px 20px 48px; text-align: center; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(139,195,74,0.15); border: 1px solid rgba(139,195,74,0.3); color: var(--lime); padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 600; margin-bottom: 20px; letter-spacing: 0.3px; }
+  .about-hero h1 { font-size: 36px; font-weight: 800; color: #fff; letter-spacing: -1px; line-height: 1.1; margin-bottom: 16px; }
+  .about-hero h1 span { color: var(--lime); }
+  .about-hero p { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.7; max-width: 480px; margin: 0 auto; }
+
+  /* STATS */
+  .stats { background: var(--orange); padding: 28px 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; margin-top: 4px; }
+
+  /* STEPS */
+  .steps-section { padding: 52px 20px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--orange); margin-bottom: 10px; }
+  .section-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; line-height: 1.15; }
+  .section-sub { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 40px; max-width: 500px; }
+  .steps-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .step-card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 16px; padding: 24px 20px; position: relative; }
+  .step-number { width: 36px; height: 36px; background: var(--green); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+  .step-icon { font-size: 28px; margin-bottom: 12px; }
+  .step-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .step-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .step-arrow { display: none; }
+
+  /* MISSION */
+  .mission-section { background: var(--green); padding: 52px 20px; }
+  .mission-section .section-title { color: #fff; }
+  .mission-section .section-sub { color: rgba(255,255,255,0.6); }
+  .mission-section .section-label { color: var(--lime); }
+  .mission-text { font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 20px; }
+  .mission-highlight { background: rgba(139,195,74,0.12); border-left: 3px solid var(--lime); padding: 16px 20px; border-radius: 0 10px 10px 0; margin: 24px 0; }
+  .mission-highlight p { font-size: 16px; font-weight: 600; color: var(--lime); line-height: 1.6; font-style: italic; }
+
+  /* FAQ */
+  .faq-section { padding: 52px 20px; }
+  .faq-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .faq-question { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; cursor: pointer; font-size: 14px; font-weight: 600; background: var(--card-bg); list-style: none; user-select: none; gap: 12px; }
+  .faq-question::-webkit-details-marker { display: none; }
+  .faq-icon { font-size: 18px; transition: transform 0.3s; flex-shrink: 0; }
+  details[open] .faq-icon { transform: rotate(45deg); }
+  .faq-answer { padding: 0 20px 16px; font-size: 13px; color: var(--muted); line-height: 1.7; background: var(--card-bg); }
+
+  /* CTA */
+  .cta-section { padding: 52px 20px; text-align: center; background: var(--lime); }
+  .cta-section h2 { font-size: 30px; font-weight: 800; color: var(--green); letter-spacing: -0.8px; margin-bottom: 12px; }
+  .cta-section p { font-size: 15px; color: var(--green-mid); margin-bottom: 32px; line-height: 1.6; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .cta-apps { display: flex; flex-direction: column; gap: 12px; align-items: stretch; max-width: 400px; margin: 0 auto; }
+  .app-btn { background: var(--green); color: #fff; padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--touch-min); transition: opacity 0.2s, transform 0.15s; }
+  .app-btn:active { transform: scale(0.97); }
+  .app-btn span { font-size: 20px; }
+
+  footer { background: var(--green); color: rgba(255,255,255,0.6); padding: 40px 20px; }
+  .footer-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; text-decoration: none; }
+  .footer-logo .logo-icon { width: 30px; height: 30px; font-size: 16px; }
+  .footer-logo .logo-text { font-size: 18px; color: #fff; }
+  footer p { font-size: 13px; line-height: 1.6; max-width: 400px; }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+  .footer-links a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--lime); }
+
+  @media (min-width: 768px) {
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; }
+    .nav-links { display: flex; }
+    .about-hero { padding: 72px 32px 64px; }
+    .about-hero h1 { font-size: 48px; }
+    .stats { padding: 32px; grid-template-columns: repeat(4, 1fr); }
+    .steps-section { padding: 72px 32px; }
+    .section-title { font-size: 34px; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    .mission-section { padding: 72px 32px; }
+    .faq-section { padding: 72px 32px; }
+    .cta-section { padding: 72px 32px; }
+    .cta-apps { flex-direction: row; justify-content: center; max-width: none; }
+    footer { padding: 52px 32px; }
+  }
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+    .about-hero { padding: 88px 48px 76px; }
+    .about-hero h1 { font-size: 58px; }
+    .stats { padding: 36px 48px; }
+    .steps-section { padding: 88px 48px; }
+    .section-title { font-size: 40px; }
+    .steps-grid { grid-template-columns: repeat(4, 1fr); }
+    .mission-section { padding: 88px 48px; }
+    .faq-section { padding: 88px 48px; }
+    .cta-section { padding: 88px 48px; }
+    footer { padding: 56px 48px; }
+  }
+  @media (min-width: 1280px) {
+    nav, .stats, .steps-section, .mission-section, .faq-section, .cta-section, footer { padding-left: 64px; padding-right: 64px; }
+    .about-hero { padding-left: 64px; padding-right: 64px; }
+  }
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+<div class="nav-drawer" role="navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html" class="active">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html" class="active">How It Works</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+  <label for="nav-toggle" class="hamburger"><span></span><span></span><span></span></label>
+</nav>
+
+<!-- HERO -->
+<section class="about-hero">
+  <div class="hero-badge">🐾 &nbsp; Built for Dog Lovers</div>
+  <h1>How <span>Fetch</span> Works</h1>
+  <p>We're on a mission to make every day with your dog better — by connecting you to the best places your pup will actually love.</p>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Dog-Friendly Spots</div></div>
+  <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Cities Covered</div></div>
+  <div class="stat"><div class="stat-num">120K</div><div class="stat-label">Happy Pups</div></div>
+  <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">App Rating</div></div>
+</div>
+
+<!-- STEPS -->
+<section class="steps-section">
+  <div class="section-label">The Process</div>
+  <h2 class="section-title">Four Steps to the Perfect Dog Day</h2>
+  <p class="section-sub">Fetch makes discovering dog-friendly places effortless. From first search to sharing your experience, we've got every step covered.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-number">1</div>
+      <div class="step-icon">🔍</div>
+      <h3>Find</h3>
+      <p>Search by location, category, or vibe. Trails near you, cafés with dog patios, emergency vets open now — Fetch surfaces exactly what you need, when you need it.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">2</div>
+      <div class="step-icon">🗺️</div>
+      <h3>Explore</h3>
+      <p>Read detailed profiles, check hours, view photos, and see real reviews from dog owners just like you. Every listing is verified and kept up to date by our community.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">3</div>
+      <div class="step-icon">⭐</div>
+      <h3>Review</h3>
+      <p>Visit a spot and leave a review mentioning your dog's name. Your experience helps thousands of other dog owners discover their next favorite place.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">4</div>
+      <div class="step-icon">📢</div>
+      <h3>Share</h3>
+      <p>Saved your favorite spots? Share your curated list with friends, family, or your dog-walking group. Build the ultimate dog-day itinerary together.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission-section">
+  <div class="section-label">Our Mission</div>
+  <h2 class="section-title">Every Dog Deserves Better Adventures</h2>
+  <p class="section-sub">Why we built Fetch — and why we're obsessed with getting it right.</p>
+
+  <p class="mission-text">Fetch started with a simple frustration: finding genuinely dog-friendly places was harder than it should be. "Dog-friendly" on most platforms meant maybe a water bowl out front. We knew dog owners needed real, actionable information — off-leash areas, treatment policies, groomers who handle anxious dogs, cafés that actually welcome your pup at a table, not just at a post outside.</p>
+
+  <p class="mission-text">We built Fetch to be the directory we always wanted: honest, community-driven, and hyperlocal. Every listing is reviewed by real dog owners. Every detail — hours, features, dog amenities — is maintained and updated by our community of 120,000+ active members.</p>
+
+  <div class="mission-highlight">
+    <p>"A dog's day is only as good as the places that welcome them. Fetch exists to make sure no adventure is cut short by a 'no dogs allowed' sign."</p>
+  </div>
+
+  <p class="mission-text">We're headquartered in San Jose, CA, and we're expanding city by city — driven by dog owners who submit new spots, leave reviews, and help us keep the data accurate. Fetch will always be free for basic use. Our community is what makes it valuable, and we never want to gate that.</p>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="section-label">Common Questions</div>
+  <h2 class="section-title">Frequently Asked Questions</h2>
+  <p class="section-sub">Everything you need to know about using Fetch.</p>
+
+  <details class="faq-item">
+    <summary class="faq-question">Is Fetch free to use? <span class="faq-icon">+</span></summary>
+    <p class="faq-answer">Yes. Fetch is free for all basic features: searching, browsing, reading reviews, and getting directions. We offer a premium tier for power features like saved lists, offline maps, and early access to new cities — but the core product will always be free.</p>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-question">How do I add a place to Fetch? <span class="faq-icon">+</span></summary>
+    <p class="faq-answer">You can submit a new place directly in the app or on our website. Our team reviews submissions within 48 hours to verify the information. Once approved, your submission goes live for the whole community. You'll receive a thank-you badge on your profile.</p>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-question">How are reviews moderated? <span class="faq-icon">+</span></summary>
+    <p class="faq-answer">All reviews are written by verified Fetch users. We use a combination of automated spam detection and community flagging to keep reviews genuine. Businesses cannot pay to remove legitimate reviews. If you see a suspicious review, you can flag it and our team reviews it within 24 hours.</p>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-question">What does "dog-friendly" really mean on Fetch? <span class="faq-icon">+</span></summary>
+    <p class="faq-answer">We hold ourselves to a higher standard than most. Dog-friendly on Fetch means dogs are actively welcome — not just tolerated. For dining, it means dogs are allowed at outdoor seating. For trails, it means dogs are explicitly permitted (with off-leash notes where applicable). We include specific features like water bowls, dog treats, and fenced areas so you know exactly what to expect.</p>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-question">How often is the data updated? <span class="faq-icon">+</span></summary>
+    <p class="faq-answer">Our community continuously updates listings through reviews and corrections. For major changes (hours, closures, policy changes), our team does a quarterly audit of all listings in active cities. You can always flag outdated information in-app and we'll prioritize reviewing it within 72 hours.</p>
+  </details>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Start Exploring?</h2>
+  <p>Download Fetch free — your dog's next favorite adventure is waiting.</p>
+  <div class="cta-apps">
+    <a href="#" class="app-btn"><span>🍎</span> Download on App Store</a>
+    <a href="#" class="app-btn"><span>🤖</span> Get it on Google Play</a>
+  </div>
+</section>
+
+<footer>
+  <a href="index.html" class="footer-logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+  <p>The best dog-friendly spots in the Bay Area, curated and reviewed by the community.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="directory.html">Browse All</a>
+    <a href="about.html">How It Works</a>
+    <a href="reviews.html">Reviews</a>
+  </div>
+</footer>
+</body>
+</html>

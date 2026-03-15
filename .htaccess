@@ -1,0 +1,39 @@
+
+# Disable HTTP to HTTPS redirect
+<IfModule mod_rewrite.c>
+  RewriteEngine Off
+</IfModule>
+
+# Force UTF-8 encoding on all text files
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+  AddCharset UTF-8 .html .css .js .json .xml
+</IfModule>
+
+# Ensure proper Content-Type headers
+<FilesMatch "\.(html|htm)$">
+  Header set Content-Type "text/html; charset=utf-8"
+</FilesMatch>
+
+<FilesMatch "\.js$">
+  Header set Content-Type "application/javascript; charset=utf-8"
+</FilesMatch>
+
+<FilesMatch "\.json$">
+  Header set Content-Type "application/json; charset=utf-8"
+</FilesMatch>
+
+# Cache control — AGGRESSIVE no-cache for HTML
+<FilesMatch "\.(html|htm)$">
+  Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
+  Header set Expires "0"
+</FilesMatch>
+
+<FilesMatch "\.(js|css|json)$">
+  Header set Cache-Control "public, max-age=3600"
+</FilesMatch>
+
+# Disable any proxy caching
+Header set X-Cache-Control "no-cache, no-store"
+Header set Surrogate-Control "no-cache, no-store"

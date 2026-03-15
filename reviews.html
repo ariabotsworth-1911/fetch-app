@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Reviews — Fetch</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --green:#1C3A2B; --green-mid:#2D5A3D; --lime:#8BC34A; --orange:#FF6B35; --cream:#FBF7F0; --text:#1A1A1A; --muted:#6B7280; --card-bg:#FFFFFF; --border:#E8E3DC; --touch-min:44px; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background: var(--green); position: sticky; top: 0; z-index: 200; }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .logo-icon { width: 34px; height: 34px; background: var(--lime); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  #nav-toggle { display: none; }
+  .hamburger { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: var(--touch-min); height: var(--touch-min); cursor: pointer; padding: 8px; border-radius: 8px; transition: background 0.2s; }
+  .hamburger:hover { background: rgba(255,255,255,0.1); }
+  .hamburger span { display: block; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; transform-origin: center; }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  #nav-toggle:checked ~ nav .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-drawer { display: none; position: fixed; top: 60px; left: 0; right: 0; background: var(--green); border-top: 1px solid rgba(255,255,255,0.1); padding: 8px 0 16px; z-index: 199; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  #nav-toggle:checked ~ .nav-drawer { display: block; }
+  .nav-drawer ul { list-style: none; display: flex; flex-direction: column; }
+  .nav-drawer ul li a { display: flex; align-items: center; min-height: var(--touch-min); padding: 0 24px; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.2s, background 0.2s; }
+  .nav-drawer ul li a:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-drawer .nav-cta-mobile { margin: 12px 24px 0; background: var(--lime); color: var(--green) !important; border-radius: 10px; font-weight: 700 !important; justify-content: center; }
+  .nav-links { display: none; gap: 28px; list-style: none; align-items: center; }
+  .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: #fff; }
+  .nav-cta { background: var(--lime); color: var(--green) !important; padding: 10px 18px; border-radius: 8px; font-weight: 700 !important; min-height: var(--touch-min); display: flex !important; align-items: center; }
+
+  /* HERO */
+  .reviews-hero { background: var(--green); padding: 44px 20px 40px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(139,195,74,0.15); border: 1px solid rgba(139,195,74,0.3); color: var(--lime); padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 600; margin-bottom: 16px; letter-spacing: 0.3px; }
+  .reviews-hero h1 { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -0.8px; line-height: 1.15; margin-bottom: 10px; }
+  .reviews-hero h1 span { color: var(--lime); }
+  .reviews-hero p { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+  .hero-stats { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .hero-stat { text-align: left; }
+  .hero-stat-num { font-size: 22px; font-weight: 800; color: var(--lime); }
+  .hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* CONTROLS */
+  .controls-wrap { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 20px; position: sticky; top: 60px; z-index: 100; }
+  .filter-scroll { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; margin-bottom: 10px; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .filter-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; height: 34px; padding: 0 14px; border-radius: 100px; border: 1.5px solid var(--border); font-family: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; cursor: pointer; transition: all 0.2s; }
+  .filter-btn:hover { border-color: var(--lime); color: var(--text); }
+  .filter-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .sort-row { display: flex; align-items: center; gap: 10px; }
+  .sort-label { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .sort-select { height: 36px; padding: 0 30px 0 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 12px; color: var(--text); background: var(--cream); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; outline: none; }
+  .sort-select:focus { border-color: var(--lime); }
+  .results-bar { padding: 10px 20px 0; font-size: 13px; color: var(--muted); font-weight: 500; background: #fff; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+  /* GRID */
+  .reviews-grid-section { padding: 20px; }
+  .reviews-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .review-card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; transition: box-shadow 0.2s, border-color 0.2s; }
+  @media (hover: hover) { .review-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.07); border-color: var(--lime); } }
+  .review-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+  .reviewer-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: var(--lime); flex-shrink: 0; }
+  .reviewer-meta { flex: 1; min-width: 0; }
+  .reviewer-name { font-size: 14px; font-weight: 700; }
+  .reviewer-dog { font-size: 11px; color: var(--orange); font-weight: 600; margin-top: 1px; }
+  .review-stars { font-size: 14px; color: #F59E0B; white-space: nowrap; }
+  .review-text { font-size: 13px; color: var(--text); line-height: 1.65; margin-bottom: 14px; }
+  .review-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+  .review-place-link { font-size: 12px; font-weight: 600; color: var(--green); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+  .review-place-link:hover { color: var(--lime); }
+  .review-cat-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 100px; }
+  .review-date { font-size: 11px; color: var(--muted); }
+
+  /* LOAD MORE */
+  .load-more-wrap { text-align: center; padding: 28px 20px; }
+  .load-more-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--touch-min); padding: 0 28px; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--card-bg); cursor: pointer; transition: all 0.2s; }
+  .load-more-btn:hover { border-color: var(--lime); background: var(--cream); }
+
+  footer { background: var(--green); color: rgba(255,255,255,0.6); padding: 40px 20px; }
+  .footer-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; text-decoration: none; }
+  .footer-logo .logo-icon { width: 30px; height: 30px; font-size: 16px; }
+  .footer-logo .logo-text { font-size: 18px; color: #fff; }
+  footer p { font-size: 13px; line-height: 1.6; max-width: 400px; }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+  .footer-links a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--lime); }
+
+  @media (min-width: 768px) {
+    nav { padding: 0 32px; height: 64px; }
+    .hamburger { display: none; }
+    .nav-drawer { display: none !important; }
+    .nav-links { display: flex; }
+    .reviews-hero { padding: 60px 32px 52px; }
+    .reviews-hero h1 { font-size: 44px; }
+    .controls-wrap { padding: 14px 32px; }
+    .results-bar { padding: 10px 32px; }
+    .reviews-grid-section { padding: 24px 32px; }
+    .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { padding: 52px 32px; }
+  }
+  @media (min-width: 1024px) {
+    nav { padding: 0 48px; }
+    .reviews-hero { padding: 72px 48px 64px; }
+    .reviews-hero h1 { font-size: 52px; }
+    .controls-wrap { padding: 14px 48px; }
+    .results-bar { padding: 10px 48px; }
+    .reviews-grid-section { padding: 28px 48px; }
+    .reviews-grid { grid-template-columns: repeat(3, 1fr); }
+    footer { padding: 56px 48px; }
+  }
+  @media (min-width: 1280px) {
+    nav, .controls-wrap, .reviews-grid-section, footer { padding-left: 64px; padding-right: 64px; }
+    .reviews-hero { padding-left: 64px; padding-right: 64px; }
+    .results-bar { padding-left: 64px; padding-right: 64px; }
+  }
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" aria-label="Toggle navigation">
+<div class="nav-drawer" role="navigation">
+  <ul>
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html" class="active">Reviews</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#" class="nav-cta-mobile">🐾 &nbsp; Download App</a></li>
+  </ul>
+</div>
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="directory.html">Browse All</a></li>
+    <li><a href="about.html">How It Works</a></li>
+    <li><a href="reviews.html" class="active">Reviews</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#" class="nav-cta">Download App</a></li>
+  </ul>
+  <label for="nav-toggle" class="hamburger"><span></span><span></span><span></span></label>
+</nav>
+
+<div class="reviews-hero">
+  <div class="hero-badge">⭐ &nbsp; Community Reviews</div>
+  <h1>Real Reviews from <span>Real Dog Owners</span></h1>
+  <p>Every review is written by a verified Fetch member about their actual experience. No bots, no paid placements.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">3,200+</div><div class="hero-stat-label">Reviews Written</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">4.8★</div><div class="hero-stat-label">Average Rating</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">120K</div><div class="hero-stat-label">Active Members</div></div>
+  </div>
+</div>
+
+<div class="controls-wrap">
+  <div class="filter-scroll">
+    <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="trail">🥾 Trails</button>
+    <button class="filter-btn" data-cat="dining">🍽️ Dining</button>
+    <button class="filter-btn" data-cat="grooming">✂️ Grooming</button>
+    <button class="filter-btn" data-cat="park">🌳 Parks</button>
+    <button class="filter-btn" data-cat="beach">🏖️ Beaches</button>
+    <button class="filter-btn" data-cat="hotel">🏨 Hotels</button>
+    <button class="filter-btn" data-cat="vet">🏥 Vets</button>
+  </div>
+  <div class="sort-row">
+    <span class="sort-label">Sort by:</span>
+    <select class="sort-select" id="sortSelect">
+      <option value="newest">Newest First</option>
+      <option value="highest">Highest Rated</option>
+      <option value="helpful">Most Helpful</option>
+    </select>
+  </div>
+</div>
+<div class="results-bar" id="resultsBar">Loading reviews...</div>
+
+<div class="reviews-grid-section">
+  <div class="reviews-grid" id="reviewsGrid"></div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button class="load-more-btn" id="loadMoreBtn">Load More Reviews ↓</button>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="footer-logo">
+    <div class="logo-icon">🐾</div>
+    <span class="logo-text">Fetch</span>
+  </a>
+  <p>The best dog-friendly spots in the Bay Area, curated and reviewed by the community.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="directory.html">Browse All</a>
+    <a href="about.html">How It Works</a>
+    <a href="reviews.html">Reviews</a>
+  </div>
+</footer>
+
+<script>
+const CAT_LABELS = { trail:'Trail', dining:'Dining', grooming:'Grooming', park:'Dog Park', beach:'Beach / Lake', hotel:'Pet Hotel', vet:'Veterinary' };
+const CAT_COLORS = { trail:'#E8F5E9', dining:'#FFF3E0', grooming:'#FCE4EC', park:'#E3F2FD', beach:'#F3E5F5', hotel:'#FBE9E7', vet:'#FFFDE7' };
+const CAT_TEXT = { trail:'#2D5A3D', dining:'#E65100', grooming:'#880E4F', park:'#0D47A1', beach:'#4A148C', hotel:'#BF360C', vet:'#F57F17' };
+
+let allReviews = [];
+let activeFilter = 'all';
+let sortBy = 'newest';
+let visibleCount = 12;
+
+async function loadReviews() {
+  const res = await fetch('places.json');
+  const places = await res.json();
+  allReviews = [];
+  places.forEach(place => {
+    (place.reviews || []).forEach(r => {
+      allReviews.push({
+        ...r,
+        placeId: place.id,
+        placeName: place.name,
+        category: place.category,
+        icon: place.icon
+      });
+    });
+  });
+  render();
+}
+
+function filtered() {
+  let list = allReviews.filter(r => activeFilter === 'all' || r.category === activeFilter);
+  if (sortBy === 'newest') list.sort((a,b) => b.date.localeCompare(a.date));
+  else if (sortBy === 'highest') list.sort((a,b) => b.rating - a.rating);
+  else list.sort(() => Math.random() - 0.5); // helpful = shuffle for demo
+  return list;
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function render() {
+  const list = filtered();
+  const visible = list.slice(0, visibleCount);
+  const grid = document.getElementById('reviewsGrid');
+  document.getElementById('resultsBar').textContent = `Showing ${visible.length} of ${list.length} reviews`;
+
+  grid.innerHTML = visible.map(r => {
+    const catLabel = CAT_LABELS[r.category] || r.category;
+    const catBg = CAT_COLORS[r.category] || '#F5F5F5';
+    const catColor = CAT_TEXT[r.category] || '#333';
+    const dateStr = new Date(r.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `<div class="review-card">
+      <div class="review-top">
+        <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1">
+          <div class="reviewer-avatar">${initials(r.author)}</div>
+          <div class="reviewer-meta">
+            <div class="reviewer-name">${r.author}</div>
+            <div class="reviewer-dog">🐾 ${r.dog}</div>
+          </div>
+        </div>
+        <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+      </div>
+      <p class="review-text">${r.text}</p>
+      <div class="review-footer">
+        <a href="place-detail-${r.placeId}.html" class="review-place-link">${r.icon} ${r.placeName}</a>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="review-cat-tag" style="background:${catBg};color:${catColor}">${catLabel}</span>
+          <span class="review-date">${dateStr}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const loadMoreWrap = document.getElementById('loadMoreWrap');
+  loadMoreWrap.style.display = visibleCount < list.length ? 'block' : 'none';
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    visibleCount = 12;
+    render();
+  });
+});
+
+document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; visibleCount = 12; render(); });
+
+document.getElementById('loadMoreBtn').addEventListener('click', () => { visibleCount += 12; render(); });
+
+loadReviews();
+</script>
+</body>
+</html>

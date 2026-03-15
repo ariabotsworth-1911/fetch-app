@@ -1,0 +1,53 @@
+{
+  "baseUrl": "http://fetch-app.urbanmicrostreet.com",
+  "pages": [
+    { "path": "index.html", "title": "Home", "minBytes": 10000 },
+    { "path": "directory.html", "title": "Browse All", "minBytes": 10000 },
+    { "path": "about.html", "title": "How It Works", "minBytes": 10000 },
+    { "path": "reviews.html", "title": "Reviews", "minBytes": 10000 },
+    { "path": "place-detail.html", "title": "Place Detail Template", "minBytes": 8000 },
+    { "path": "place-detail-alum-rock-canyon-trail.html", "title": "Alum Rock Canyon Trail", "minBytes": 10000 },
+    { "path": "place-detail-bay-area-vet-emergency.html", "title": "Bay Area Vet Emergency", "minBytes": 10000 },
+    { "path": "place-detail-bluebird-cafe.html", "title": "Bluebird Cafe", "minBytes": 10000 },
+    { "path": "place-detail-calero-county-park.html", "title": "Calero County Park", "minBytes": 10000 },
+    { "path": "place-detail-camp-bow-wow.html", "title": "Camp Bow Wow", "minBytes": 10000 },
+    { "path": "place-detail-chromatic-coffee.html", "title": "Chromatic Coffee", "minBytes": 10000 },
+    { "path": "place-detail-coyote-lake-reservoir.html", "title": "Coyote Lake Reservoir", "minBytes": 10000 },
+    { "path": "place-detail-doggie-do-good.html", "title": "Doggie Do Good", "minBytes": 10000 },
+    { "path": "place-detail-emma-prusch-dog-area.html", "title": "Emma Prusch Dog Area", "minBytes": 10000 },
+    { "path": "place-detail-hellyer-county-park.html", "title": "Hellyer County Park", "minBytes": 10000 },
+    { "path": "place-detail-joseph-grant-county-park.html", "title": "Joseph Grant County Park", "minBytes": 10000 },
+    { "path": "place-detail-lexington-reservoir.html", "title": "Lexington Reservoir", "minBytes": 10000 },
+    { "path": "place-detail-los-alamitos-creek-trail.html", "title": "Los Alamitos Creek Trail", "minBytes": 10000 },
+    { "path": "place-detail-los-gatos-creek-dog-park.html", "title": "Los Gatos Creek Dog Park", "minBytes": 10000 },
+    { "path": "place-detail-original-gravity-public-house.html", "title": "Original Gravity Public House", "minBytes": 10000 },
+    { "path": "place-detail-paws-and-claws-spa.html", "title": "Paws and Claws Spa", "minBytes": 10000 },
+    { "path": "place-detail-psycho-donuts.html", "title": "Psycho Donuts", "minBytes": 10000 },
+    { "path": "place-detail-quicksilver-county-park.html", "title": "Quicksilver County Park", "minBytes": 10000 },
+    { "path": "place-detail-reed-street-dog-park.html", "title": "Reed Street Dog Park", "minBytes": 10000 },
+    { "path": "place-detail-roys-station-coffee.html", "title": "Roy's Station Coffee", "minBytes": 10000 },
+    { "path": "place-detail-ryland-park-dog-park.html", "title": "Ryland Park Dog Park", "minBytes": 10000 },
+    { "path": "place-detail-sierra-azul-open-space.html", "title": "Sierra Azul Open Space", "minBytes": 10000 },
+    { "path": "place-detail-sino-restaurant.html", "title": "Sino Restaurant", "minBytes": 10000 },
+    { "path": "place-detail-stevens-creek-reservoir.html", "title": "Stevens Creek Reservoir", "minBytes": 10000 },
+    { "path": "place-detail-the-bird-dog.html", "title": "The Bird Dog", "minBytes": 10000 },
+    { "path": "place-detail-the-grooming-gallery.html", "title": "The Grooming Gallery", "minBytes": 10000 },
+    { "path": "place-detail-the-pampered-pup.html", "title": "The Pampered Pup", "minBytes": 10000 },
+    { "path": "place-detail-wag-hotel.html", "title": "Wag Hotel", "minBytes": 10000 },
+    { "path": "place-detail-willow-glen-vet.html", "title": "Willow Glen Vet", "minBytes": 10000 },
+    { "path": "place-detail-willow-street-coffee.html", "title": "Willow Street Coffee", "minBytes": 10000 },
+    { "path": "places.json", "title": "Places Data", "minBytes": 20000, "contentType": "application/json" }
+  ],
+  "internalLinks": [
+    "index.html",
+    "directory.html",
+    "about.html",
+    "reviews.html"
+  ],
+  "requiredPlaceFields": ["id", "name", "category", "description", "distance", "rating", "address"],
+  "viewports": [
+    { "width": 320, "label": "Mobile S" },
+    { "width": 768, "label": "Tablet" },
+    { "width": 1024, "label": "Desktop" }
+  ]
+}

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐾 Fetch App Test Runner</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --muted: #888899;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --blue: #60a5fa;
+      --accent: #e53e3e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 { font-size: 1.75rem; font-weight: 700; }
+    .header h1 span { color: var(--accent); }
+    .header .subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: white; }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-value { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .stat-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.4rem; }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.blue { color: var(--blue); }
+    .stat-value.yellow { color: var(--yellow); }
+
+    /* Progress */
+    .progress-bar-wrap {
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar-wrap.visible { display: block; }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s;
+    }
+
+    /* Current test indicator */
+    .current-test {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 1.5rem;
+      min-height: 1.2em;
+    }
+
+    /* Results */
+    .results { display: flex; flex-direction: column; gap: 0.5rem; }
+    .category-group { margin-bottom: 1.5rem; }
+    .category-header {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 0 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .category-badge {
+      padding: 0.15rem 0.5rem;
+      border-radius: 99px;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .badge-pass { background: rgba(34,197,94,0.15); color: var(--green); }
+    .badge-fail { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    .test-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: border-color 0.2s;
+    }
+    .test-item.pass { border-left: 3px solid var(--green); }
+    .test-item.fail { border-left: 3px solid var(--red); }
+    .test-item.running { border-left: 3px solid var(--blue); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    .test-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+    .test-body { flex: 1; min-width: 0; }
+    .test-name { font-weight: 600; font-size: 0.9rem; }
+    .test-result { color: var(--green); font-size: 0.8rem; margin-top: 0.2rem; }
+    .test-error {
+      color: var(--red);
+      font-size: 0.78rem;
+      margin-top: 0.2rem;
+      background: rgba(239,68,68,0.08);
+      border-radius: 6px;
+      padding: 0.4rem 0.6rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .test-duration { color: var(--muted); font-size: 0.72rem; flex-shrink: 0; margin-top: 0.2rem; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* Log */
+    .log-section { margin-top: 2rem; }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .log-header h3 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .log-box {
+      background: #0a0a0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .log-line-pass { color: var(--green); }
+    .log-line-fail { color: var(--red); }
+    .log-line-info { color: var(--blue); }
+
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-info { color: var(--muted); font-size: 0.78rem; }
+    .footer-link { color: var(--blue); text-decoration: none; font-size: 0.78rem; }
+    .footer-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🐾 Fetch App <span>Tests</span></h1>
+    <div class="subtitle" id="subtitle">fetch-app.urbanmicrostreet.com · Ready to run</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-green" id="btn-health" onclick="runHealth()">⚡ Health Check</button>
+    <button class="btn btn-primary" id="btn-all" onclick="runAll()">▶ Run All Tests</button>
+    <button class="btn btn-secondary" onclick="clearResults()">✕ Clear</button>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-value blue" id="stat-total">—</div>
+    <div class="stat-label">Total Tests</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value green" id="stat-pass">—</div>
+    <div class="stat-label">Passed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value red" id="stat-fail">—</div>
+    <div class="stat-label">Failed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value yellow" id="stat-time">—</div>
+    <div class="stat-label">Duration</div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-bar-wrap" id="progress-wrap">
+  <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+</div>
+<div class="current-test" id="current-test"></div>
+
+<!-- Results -->
+<div class="results" id="results">
+  <div class="empty-state">
+    <div class="icon">🐾</div>
+    <p>Click <strong>Run All Tests</strong> or <strong>⚡ Health Check</strong> to begin.</p>
+  </div>
+</div>
+
+<!-- Log -->
+<div class="log-section">
+  <div class="log-header">
+    <h3>Test Log</h3>
+    <button class="btn btn-secondary" onclick="clearLog()" style="padding:0.3rem 0.75rem;font-size:0.75rem">Clear</button>
+  </div>
+  <div class="log-box" id="log-box">Waiting...</div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-info" id="last-run">No tests run yet.</div>
+  <a href="/" class="footer-link">← Back to app</a>
+</div>
+
+<script src="test-suite.js"></script>
+<script>
+  const { runAllTests, runHealthCheck, printReport, tests } = window.FetchAppTests;
+  let isRunning = false;
+  let startTime = null;
+
+  function log(msg, type = 'info') {
+    const box = document.getElementById('log-box');
+    const line = document.createElement('div');
+    const ts = new Date().toLocaleTimeString();
+    line.textContent = `[${ts}] ${msg}`;
+    line.className = `log-line-${type}`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function clearLog() {
+    document.getElementById('log-box').innerHTML = '';
+  }
+
+  function clearResults() {
+    document.getElementById('results').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🐾</div>
+        <p>Click <strong>Run All Tests</strong> or <strong>⚡ Health Check</strong> to begin.</p>
+      </div>`;
+    document.getElementById('stat-total').textContent = '—';
+    document.getElementById('stat-pass').textContent = '—';
+    document.getElementById('stat-fail').textContent = '—';
+    document.getElementById('stat-time').textContent = '—';
+    document.getElementById('subtitle').textContent = 'fetch-app.urbanmicrostreet.com · Ready to run';
+    document.getElementById('progress-wrap').classList.remove('visible');
+    document.getElementById('current-test').textContent = '';
+  }
+
+  function renderResults(results) {
+    const container = document.getElementById('results');
+    container.innerHTML = '';
+
+    const categories = [...new Set(results.map(r => r.category))];
+    for (const cat of categories) {
+      const catResults = results.filter(r => r.category === cat);
+      const catPassed = catResults.filter(r => r.pass).length;
+
+      const group = document.createElement('div');
+      group.className = 'category-group';
+      const allPassed = catPassed === catResults.length;
+      group.innerHTML = `
+        <div class="category-header">
+          ${allPassed ? '✅' : '❌'} ${cat}
+          <span class="category-badge ${allPassed ? 'badge-pass' : 'badge-fail'}">${catPassed}/${catResults.length}</span>
+        </div>`;
+
+      for (const r of catResults) {
+        const item = document.createElement('div');
+        item.className = `test-item ${r.pass ? 'pass' : 'fail'}`;
+        item.innerHTML = `
+          <div class="test-icon">${r.pass ? '✅' : '❌'}</div>
+          <div class="test-body">
+            <div class="test-name">${r.name}</div>
+            ${r.pass ? `<div class="test-result">${r.result || ''}</div>` : `<div class="test-error">${r.error || 'Unknown error'}</div>`}
+          </div>
+          <div class="test-duration">${r.duration}ms</div>`;
+        group.appendChild(item);
+      }
+      container.appendChild(group);
+    }
+  }
+
+  async function runAll() {
+    if (isRunning) return;
+    isRunning = true;
+    startTime = Date.now();
+    document.getElementById('btn-all').disabled = true;
+    document.getElementById('btn-health').disabled = true;
+    document.getElementById('progress-wrap').classList.add('visible');
+    document.getElementById('results').innerHTML = '';
+    clearLog();
+    log('Starting full test suite...', 'info');
+
+    let completed = 0;
+    const results = await runAllTests((evt) => {
+      if (evt.type === 'start') {
+        document.getElementById('current-test').textContent = `Running: ${evt.test.category} › ${evt.test.name}`;
+        log(`▶ ${evt.test.name}`, 'info');
+      } else if (evt.type === 'done') {
+        completed++;
+        const pct = Math.round((completed / tests.length) * 100);
+        document.getElementById('progress-bar').style.width = pct + '%';
+        if (evt.result.pass) {
+          log(`✅ ${evt.result.name} — ${evt.result.result}`, 'pass');
+        } else {
+          log(`❌ ${evt.result.name} — ${evt.result.error}`, 'fail');
+        }
+      }
+    });
+
+    finishRun(results, tests.length);
+  }
+
+  async function runHealth() {
+    if (isRunning) return;
+    isRunning = true;
+    startTime = Date.now();
+    document.getElementById('btn-all').disabled = true;
+    document.getElementById('btn-health').disabled = true;
+    document.getElementById('progress-wrap').classList.add('visible');
+    document.getElementById('results').innerHTML = '';
+    clearLog();
+    log('Running health check...', 'info');
+
+    const healthTests = tests.filter(t => t.category === 'Health Check');
+    let completed = 0;
+    const results = await runHealthCheck((evt) => {
+      if (evt.type === 'start') {
+        document.getElementById('current-test').textContent = `Running: ${evt.test.name}`;
+      } else if (evt.type === 'done') {
+        completed++;
+        const pct = Math.round((completed / healthTests.length) * 100);
+        document.getElementById('progress-bar').style.width = pct + '%';
+        log(evt.result.pass ? `✅ ${evt.result.name}` : `❌ ${evt.result.name} — ${evt.result.error}`,
+          evt.result.pass ? 'pass' : 'fail');
+      }
+    });
+
+    finishRun(results, healthTests.length);
+  }
+
+  function finishRun(results, totalTests) {
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    const passed = results.filter(r => r.pass).length;
+    const failed = results.filter(r => !r.pass).length;
+
+    document.getElementById('stat-total').textContent = totalTests;
+    document.getElementById('stat-pass').textContent = passed;
+    document.getElementById('stat-fail').textContent = failed;
+    document.getElementById('stat-time').textContent = elapsed + 's';
+    document.getElementById('subtitle').textContent =
+      `Last run: ${new Date().toLocaleString()} — ${passed}/${results.length} passed`;
+    document.getElementById('current-test').textContent = '';
+    document.getElementById('progress-bar').style.width = '100%';
+
+    renderResults(results);
+    log(`\n--- Done in ${elapsed}s: ${passed} passed, ${failed} failed ---`, failed > 0 ? 'fail' : 'pass');
+
+    // Save to localStorage
+    try {
+      const history = JSON.parse(localStorage.getItem('fetch-app-test-history') || '[]');
+      history.unshift({ timestamp: new Date().toISOString(), passed, failed, total: results.length, elapsed });
+      localStorage.setItem('fetch-app-test-history', JSON.stringify(history.slice(0, 20)));
+      document.getElementById('last-run').textContent =
+        `Last run: ${new Date().toLocaleString()} · ${passed}/${results.length} passed`;
+    } catch (e) {}
+
+    document.getElementById('btn-all').disabled = false;
+    document.getElementById('btn-health').disabled = false;
+    isRunning = false;
+  }
+
+  // Show test count on load
+  document.getElementById('stat-total').textContent = tests.length;
+
+  // Load last run from localStorage
+  try {
+    const history = JSON.parse(localStorage.getItem('fetch-app-test-history') || '[]');
+    if (history.length > 0) {
+      const last = history[0];
+      document.getElementById('last-run').textContent =
+        `Last run: ${new Date(last.timestamp).toLocaleString()} · ${last.passed}/${last.total} passed`;
+    }
+  } catch (e) {}
+</script>
+</body>
+</html>
